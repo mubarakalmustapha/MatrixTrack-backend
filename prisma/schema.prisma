@@ -1,0 +1,71 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model tblUsers {
+  id           Int      @id @default(autoincrement())
+  firstname    String
+  lastname     String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(staff)
+  isActive     Boolean  @default(true) @map("is_active")
+
+  workLogs tblWorkLogs[]
+  breaks   tblBreaks[]
+  idleLogs tblIdleLogs[]
+
+  @@map("tblusers")
+}
+
+model tblWorkLogs {
+  id         Int       @id @default(autoincrement())
+  staffId    Int       @map("staff_id")
+  loginTime  DateTime  @map("login_time")
+  logoutTime DateTime? @map("logout_time")
+  duration   Int?
+
+  staff tblUsers @relation(fields: [staffId], references: [id])
+
+  @@map("tblwork_logs")
+}
+
+model tblBreaks {
+  id        Int       @id @default(autoincrement())
+  staffId   Int       @map("staff_id")
+  startTime DateTime  @map("start_time")
+  endTime   DateTime? @map("end_time")
+  duration  Int?
+
+  staff tblUsers @relation(fields: [staffId], references: [id])
+
+  @@map("tblbreaks")
+}
+
+model tblIdleLogs {
+  id        Int       @id @default(autoincrement())
+  staffId   Int       @map("staff_id")
+  startTime DateTime  @map("start_time")
+  endTime   DateTime? @map("end_time")
+  duration  Int?
+
+  staff tblUsers @relation(fields: [staffId], references: [id])
+
+  @@map("tblidle_logs")
+}
+
+enum UserRole {
+  admin
+  staff
+}
